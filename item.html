@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>나의 거래 게시글 관리</title> 
+<link rel="stylesheet" href="style.css"> 
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: Arial, "Noto Sans KR", sans-serif;
+    padding-top: 64px;
+  }
+
+  header {
+    position:fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 18px;
+    background:#111;
+    border-bottom: 1px solid #222;
+  }
+
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo img { height:40px; width:40px; object-fit:cover; display:block; }
+  .logo span { font-weight:700; font-size:18px; }
+
+  .nav-buttons {
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+.nav-text-btn {
+  height:40px;
+  padding:0 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-radius:10px;
+  border:none;
+  background:#222; 
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  text-decoration: none; 
+  transition: background 0.2s;
+}
+.nav-text-btn img {
+    width:20px; 
+    height:20px;
+    object-fit:cover;
+    display:block;
+}
+.nav-text-btn:hover { background:#333; }
+
+body.light-mode .nav-text-btn { background:#eee; color:#000; }
+body.light-mode .nav-text-btn:hover { background:#ddd; }
+
+  .discord-btn {
+    height:40px;
+    padding:0 12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-radius:10px;
+    border:none;
+    background:#5865F2;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+    text-decoration: none;
+  }
+  .discord-btn img {
+    width:20px;
+    height:20px;
+    object-fit:cover;
+    display:block;
+  }
+  .discord-btn:hover { background:#4752C4; }
+
+  body.light-mode { background:#fff; color:#000; }
+  body.light-mode header { background:#f5f5f5; border-bottom:1px solid #ddd; }
+  body.light-mode .nav-text-btn { background:#eee; color:#000; }
+  body.light-mode .discord-btn { background:#5865F2; color:#fff; }
+  body.light-mode .nav-text-btn:hover { background:#ddd; }
+
+  .item-list-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+    background: #1a1a1b;
+    border-radius: 10px;
+    min-height: 500px;
+  }
+
+  .item-list-wrapper h2 { 
+    text-align: center;
+    margin-bottom: 30px;
+    color: #fff;
+    font-size: 28px; 
+  }
+
+  .trade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+  }
+  .trade-item {
+      background: #222;
+      padding: 15px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+  }
+  .trade-item:hover { background: #333; }
+
+  .trade-item.buy {
+      border-left: 5px solid #4CAF50; 
+  }
+  .trade-item.sell {
+      border-left: 5px solid #F44336; 
+  }
+  .trade-info strong {
+      color: #fff;
+      margin-right: 10px;
+  }
+  .trade-info span {
+      color: #ccc;
+      font-size: 14px;
+      margin-right: 10px;
+  }
+
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <a href="first.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+      <img src="img/logo.jpg" alt="로고">
+      <span>메랜지지</span>
+    </a>
+  </div>
+
+<div class="nav-buttons">
+    <a href="messages.html" class="nav-text-btn">
+        <img src="img/message.jpg" alt="메세지"><span>메시지</span>
+    </a>
+
+    <button id="mode-toggle" class="nav-text-btn">
+      <img id="mode-icon" src="img/whitemode.png" alt="모드"><span>모드</span>
+    </button>
+
+    <a href="rules.html" class="nav-text-btn">
+        <img src="img/book.png" alt="이용 규칙"><span>이용규칙</span>
+    </a>
+
+    <a href="item.html" class="nav-text-btn">
+        <img src="img/money.png" alt="나의 게시글"><span>나의 게시글</span>
+    </a>
+
+   <div id="auth-buttons-container">
+  </div>
+</header>
+
+<main>
+  
+  <section class="my-trades-section item-list-wrapper" style="margin-top: 40px;">
+    <h2>나의 아이템 거래 관리</h2> 
+    <div id="myTradesList" class="trade-list">
+      <p style="text-align: center; color: #bbb;">로그인하여 나의 거래를 확인하세요.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  const body = document.body;
+  const modeToggle = document.getElementById('mode-toggle');
+  const modeIcon = document.getElementById('mode-icon');
+
+  modeToggle.addEventListener('click', () => {
+    body.classList.toggle('light-mode');
+    if (body.classList.contains('light-mode')) {
+      modeIcon.src = 'img/darkmode.png';
+      modeIcon.alt = '다크모드';
+    } else {
+      modeIcon.src = 'img/whitemode.png';
+      modeIcon.alt = '화이트모드';
+    }
+  });
+
+  const authButtonsContainer = document.getElementById('auth-buttons-container');
+  document.addEventListener('DOMContentLoaded', () => {
+    updateAuthUI(); 
+    
+    loadMyTrades(); 
+  });
+
+const itemCache = {};
+
+async function getItemInfo(itemId) {
+    if (itemCache[itemId]) {
+        return itemCache[itemId]; 
+    }
+    
+    try {
+        const res = await fetch(`/api/item-info?id=${itemId}`);
+        if (!res.ok) throw new Error('Item not found');
+        const item = await res.json();
+        itemCache[itemId] = item; 
+        return item;
+    } catch (error) {
+        console.error(`아이템 ID ${itemId} 정보 로드 실패:`, error);
+        itemCache[itemId] = { name: "아이템 정보 없음", image_path: "img/placeholder.png" }; 
+        return itemCache[itemId];
+    }
+}
+  async function handleDeleteTrade(event) {
+    const tradeId = event.target.dataset.tradeId; 
+
+    if (!confirm('정말로 이 거래 게시글을 삭제하시겠습니까?')) {
+        return; 
+    }
+
+    try {
+        const response = await fetch(`/api/trade/${tradeId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || '거래 삭제에 실패했습니다.');
+        }
+
+        alert('거래가 성공적으로 삭제되었습니다!');
+        loadMyTrades(); 
+
+    } catch (error) {
+        console.error('거래 삭제 오류:', error);
+        alert(`거래 삭제 중 오류 발생: ${error.message}`);
+    }
+  }
+
+async function loadMyTrades() {
+    const myTradesSection = document.querySelector('.my-trades-section');
+    const myTradesList = document.getElementById('myTradesList');
+    const username = localStorage.getItem('username');
+    
+    if (!username) {
+        myTradesSection.style.display = 'block'; 
+        myTradesList.innerHTML = '<p style="text-align:center; color:#bbb;">로그인 후 나의 거래 게시글을 확인하세요.</p>';
+        return;
+    }
+
+    myTradesSection.style.display = 'block';
+    myTradesList.innerHTML = '<p style="text-align:center; color:#bbb;">게시글 로드 중...</p>';
+
+    try {
+        const res = await fetch(`/api/my-trades?username=${encodeURIComponent(username)}`);
+        if (!res.ok) throw new Error('나의 거래 게시글을 불러오는 데 실패했습니다.');
+        const trades = await res.json();
+        
+        const tradePromises = trades.map(async (trade) => {
+            const item = await getItemInfo(trade.itemId);
+            return { ...trade, itemInfo: item }; 
+        });
+
+        const tradesWithItemInfo = await Promise.all(tradePromises); 
+
+        myTradesList.innerHTML = ''; 
+
+        if (tradesWithItemInfo.length === 0) {
+            myTradesList.innerHTML = '<p style="text-align:center; color:#bbb;">등록된 거래 게시글이 없습니다.</p>';
+            return;
+        }
+
+        tradesWithItemInfo.forEach(trade => {
+            const item = trade.itemInfo;
+            const tradeDiv = document.createElement('div');
+            tradeDiv.classList.add('trade-item', trade.type === 'buy' ? 'buy' : 'sell'); 
+            
+            const posterName = trade.seller || trade.buyer || '익명';
+            
+             tradeDiv.innerHTML = `
+                <div class="trade-info" style="display:flex; align-items:center;">
+                    <!-- 이미지 -->
+                    <img src="${item.image_path}" alt="${item.name}" width="40" height="40" style="margin-right: 15px; object-fit: contain;">
+                    <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                        
+                        <!-- 상단: 상태 (색상 태그)와 아이템 이름 -->
+                        <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 5px;">
+                            <span style="font-weight:700; color: ${trade.type === 'buy' ? '#4CAF50' : '#F44336'};">${trade.type === 'buy' ? '삽니다' : '팝니다'}</span>
+                            <strong style="font-size: 16px;">${item.name || '아이템 정보 없음'}</strong>
+                        </div>
+
+                        <!-- 하단: 가격, 날짜, 설명 (ID 정보 제거) -->
+                        <span style="font-size:14px; color:#fff;">가격: ${trade.price} 메소 </span>
+                        <span style="font-size:14px; color:#999; margin-top: 3px;">${trade.description || '내용 없음'}</span>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap: 10px;">
+                    <a href="item_upload_detail.html?id=${trade.itemId}" style="text-decoration:none; color: #5865F2;">상세보기</a>
+                    <button class="delete-trade-btn" data-trade-id="${trade.id}" 
+                            style="padding: 5px 10px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">삭제</button>
+                </div>
+            `;
+            myTradesList.appendChild(tradeDiv);
+        });
+        
+        document.querySelectorAll('#myTradesList .delete-trade-btn').forEach(button => {
+            button.addEventListener('click', handleDeleteTrade);
+        });
+
+    } catch (error) {
+        console.error('나의 거래 게시글 로드 오류:', error);
+        myTradesList.innerHTML = `<p style="text-align:center; color:red;">게시글을 불러오는 중 오류 발생: ${error.message}</p>`;
+    }
+}
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateAuthUI(); 
+    
+    loadMyTrades(); 
+  });
+</script>
+
+</body>
+</html>

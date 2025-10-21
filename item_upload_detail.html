@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title id="itemDetailPageTitle">아이템 상세 정보</title>
+<style>
+  body {
+    background: #000;
+    color: #fff;
+    font-family: Arial, "Noto Sans KR", sans-serif;
+    padding: 20px;
+  }
+  .item-detail-container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #1a1a1b;
+    border-radius: 10px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .item-detail-image {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    margin-bottom: 20px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #222;
+  }
+  .item-detail-name {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+  .item-detail-info {
+    font-size: 16px;
+    color: #bbb;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .trade-section {
+    width: 100%;
+    margin-top: 30px;
+    border-top: 1px solid #333;
+    padding-top: 20px;
+  }
+  .trade-section h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #fff;
+    font-size: 24px;
+  }
+  .trade-lists-wrapper {
+    display: flex;
+    gap: 20px; 
+    justify-content: center;
+    width: 100%;
+    flex-wrap: wrap; 
+}
+.trade-column {
+    flex: 1; 
+    min-width: 350px; 
+}
+.trade-column h3 {
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+.trade-column:first-child h3 { color: #F44336; } 
+.trade-column:last-child h3 { color: #4CAF50; }
+
+  .trade-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .trade-item {
+    background: #222;
+    padding: 15px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .trade-item.buy {
+    border-left: 5px solid #4CAF50; 
+  }
+  .trade-item.sell {
+    border-left: 5px solid #F44336; 
+  }
+  .trade-info strong {
+    color: #fff;
+  }
+  .trade-info span {
+    color: #ccc;
+    font-size: 14px;
+  }
+  .trade-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFC107;
+  }
+  .no-trades {
+    text-align: center;
+    color: #bbb;
+    padding: 20px;
+  }
+  .back-button {
+    display: block;
+    width: fit-content;
+    margin: 20px auto 0;
+    padding: 10px 20px;
+    background: #007bff;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 0.2s;
+  }
+  .back-button:hover {
+    background: #0056b3;
+  }
+  .post-trade-section {
+        width: 100%;
+        margin-top: 30px;
+        border-top: 1px solid #333;
+        padding-top: 20px;
+      }
+      .post-trade-section h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #fff;
+        font-size: 24px;
+      }
+      .trade-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #222;
+        border-radius: 8px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+      .form-group label {
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #ccc;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #444;
+        background: #333;
+        color: #eee;
+        font-size: 16px;
+      }
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+      }
+      .submit-button {
+        padding: 12px 20px;
+        background: #28a745; 
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .submit-button:hover {
+        background: #218838;
+      }
+    </style>
+</style>
+</head>
+<body>
+  <div class="item-detail-container">
+    <img id="itemDetailImage" src="" alt="아이템 이미지" class="item-detail-image">
+    <h1 id="itemDetailName" class="item-detail-name"></h1>
+    <p id="itemDetailInfo" class="item-detail-info"></p>
+
+    <div class="trade-section">
+      <h2>거래 목록</h2>
+      <div class="trade-lists-wrapper">
+        <div class="trade-column">
+          <h3>팝니다 (판매)</h3>
+          <div id="sellList" class="trade-list">
+            <p class="no-trades-sell" style="text-align:center; color:#bbb;">등록된 판매 게시글이 없습니다.</p>
+          </div>
+        </div>
+
+        <div class="trade-column">
+          <h3>삽니다 (구매)</h3>
+          <div id="buyList" class="trade-list">
+            <p class="no-trades-buy" style="text-align:center; color:#bbb;">등록된 구매 게시글이 없습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a href="first.html" class="back-button">목록으로 돌아가기</a>
+  </div>
+<div class="post-trade-section">
+      <h2>새 거래 등록</h2>
+      <form id="tradePostForm" class="trade-form">
+        <div class="form-group">
+          <label for="tradeType">거래 유형:</label>
+          <select id="tradeType" required>
+            <option value="buy">삽니다</option>
+            <option value="sell">팝니다</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tradePrice">가격 (메소):</label>
+          <input type="number" id="tradePrice" required min="1">
+        </div>
+        <div class="form-group">
+          <label for="tradeDescription">설명:</label>
+          <textarea id="tradeDescription" rows="3" placeholder="아이템 상태, 흥정 여부, 연락처 등을 입력하세요."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="tradeContact">연락처 (선택):</label>
+          <input type="text" id="tradeContact" placeholder="게임 닉네임, 오픈 카톡 링크 등">
+        </div>
+        <button type="submit" class="submit-button">등록하기</button>
+      </form>
+    </div>
+
+  <script>
+    let itemId; 
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        itemId = urlParams.get('id'); 
+
+        if (!itemId) {
+            document.getElementById('itemDetailName').textContent = '아이템을 찾을 수 없습니다.';
+            document.getElementById('itemDetailInfo').textContent = '잘못된 접근입니다.';
+            document.getElementById('itemDetailImage').style.display = 'none';
+            document.getElementById('tradeList').innerHTML = '<p class="no-trades">아이템 ID가 제공되지 않았습니다.</p>';
+            document.getElementById('itemDetailPageTitle').textContent = '오류';
+            return;
+        }
+
+        try {
+            const itemRes = await fetch(`/api/item-info?id=${itemId}`);
+            if (!itemRes.ok) throw new Error('아이템 정보를 불러오는 데 실패했습니다.');
+            const item = await itemRes.json();
+
+            if (item) {
+                document.getElementById('itemDetailPageTitle').textContent = item.name;
+                document.getElementById('itemDetailImage').src = item.image_path;
+                document.getElementById('itemDetailImage').alt = item.name;
+                document.getElementById('itemDetailName').textContent = item.name;
+                document.getElementById('itemDetailInfo').innerHTML = `
+            레벨: ${item.req_lev} | STR: ${item.req_str} | DEX: ${item.req_dex} | INT: ${item.req_int} | LUK: ${item.req_luk}<br>
+            업그레이드 가능 횟수: ${item.upgrade_slots} | 상점 판매가: ${item.shop_price} 메소
+          `;
+            } else {
+                document.getElementById('itemDetailName').textContent = '아이템을 찾을 수 없습니다.';
+                document.getElementById('itemDetailInfo').textContent = `ID ${itemId}에 해당하는 아이템이 없습니다.`;
+                document.getElementById('itemDetailImage').style.display = 'none';
+                document.getElementById('tradeList').innerHTML = '<p class="no-trades">아이템 정보가 없습니다.</p>';
+            }
+        } catch (error) {
+            console.error('아이템 정보 로드 오류:', error);
+            document.getElementById('itemDetailName').textContent = '아이템 정보 로드 오류';
+            document.getElementById('itemDetailInfo').textContent = '아이템 정보를 불러오는 중 문제가 발생했습니다.';
+            document.getElementById('itemDetailImage').style.display = 'none';
+        }
+
+try {
+            const tradeRes = await fetch(`/api/trades?itemId=${itemId}`);
+            if (!tradeRes.ok) throw new Error('거래 게시글을 불러오는 데 실패했습니다.');
+            const trades = await tradeRes.json();
+
+            const sellListContainer = document.getElementById('sellList');
+            const buyListContainer = document.getElementById('buyList');
+            
+            sellListContainer.innerHTML = '';
+            buyListContainer.innerHTML = '';
+            let hasSellTrades = false;
+            let hasBuyTrades = false;
+
+            const currentUser = localStorage.getItem('username');
+
+            if (trades.length > 0) {
+                trades.forEach(trade => {
+                    const tradeDiv = document.createElement('div');
+                    tradeDiv.classList.add('trade-item', trade.type === 'buy' ? 'buy' : 'sell');
+                    
+                    const posterName = trade.seller || trade.buyer || '익명';
+                    
+                    tradeDiv.innerHTML = `
+                        <div class="trade-info">
+                            <strong>${trade.type === 'buy' ? '삽니다' : '팝니다'}</strong>
+                            <span>${posterName} (${trade.date})</span>
+                            <span>${trade.description || '내용 없음'}</span>
+                        </div>
+                        <div class="trade-price">${trade.price} 메소</div>
+                    `;
+                    
+                    if (trade.type === 'sell') {
+                        sellListContainer.appendChild(tradeDiv);
+                        hasSellTrades = true;
+                    } else if (trade.type === 'buy') {
+                        buyListContainer.appendChild(tradeDiv);
+                        hasBuyTrades = true;
+                    }
+                });
+
+            } 
+            
+            if (!hasSellTrades) {
+                sellListContainer.innerHTML = '<p class="no-trades-sell" style="text-align:center; color:#bbb; padding: 20px;">등록된 판매 게시글이 없습니다.</p>';
+            }
+            if (!hasBuyTrades) {
+                buyListContainer.innerHTML = '<p class="no-trades-buy" style="text-align:center; color:#bbb; padding: 20px;">등록된 구매 게시글이 없습니다.</p>';
+            }
+            
+
+        } catch (error) {
+            console.error('거래 게시글 로드 오류:', error);
+            sellListContainer.innerHTML = '<p class="no-trades" style="color:red; text-align:center;">거래 게시글 로드 오류</p>';
+            buyListContainer.innerHTML = '<p class="no-trades" style="color:red; text-align:center;">거래 게시글 로드 오류</p>';
+        }
+    }); 
+    async function handleDeleteTrade(event) {
+        const tradeId = event.target.dataset.tradeId; 
+
+        if (!confirm('정말로 이 거래 게시글을 삭제하시겠습니까?')) {
+            return; 
+        }
+
+        try {
+            const response = await fetch(`/api/trade/${tradeId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || '거래 삭제에 실패했습니다.');
+            }
+
+            alert('거래가 성공적으로 삭제되었습니다!');
+            window.location.reload(); 
+
+        } catch (error) {
+            console.error('거래 삭제 오류:', error);
+            alert(`거래 삭제 중 오류 발생: ${error.message}`);
+        }
+    }
+
+    const tradePostForm = document.getElementById('tradePostForm');
+
+    tradePostForm.addEventListener('submit', async (event) => {
+        event.preventDefault(); 
+
+        if (!itemId) {
+            alert("아이템 정보가 없어 거래를 등록할 수 없습니다.");
+            return;
+        }
+
+        const tradeType = document.getElementById('tradeType').value;
+        const tradePrice = document.getElementById('tradePrice').value;
+        const tradeDescription = document.getElementById('tradeDescription').value;
+        const tradeContact = document.getElementById('tradeContact').value;
+        const username = localStorage.getItem('username'); 
+
+        if (!username) {
+            alert("거래 등록을 위해 먼저 로그인 해주세요.");
+            return;
+        }
+        
+        if (tradePrice <= 0) {
+            alert("유효한 가격을 입력해주세요.");
+            return;
+        }
+
+        const newTradeData = {
+            itemId: parseInt(itemId),
+            type: tradeType,
+            price: parseInt(tradePrice),
+            description: tradeDescription,
+            contact: tradeContact,
+            date: new Date().toLocaleDateString('ko-KR'), 
+        };
+        
+        if (tradeType === 'sell') {
+            newTradeData.seller = username;
+        } else { // 'buy'
+            newTradeData.buyer = username;
+        }
+
+
+        try {
+            const response = await fetch('/api/post-trade', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(newTradeData),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || '거래 등록에 실패했습니다.');
+            }
+
+            alert('거래가 성공적으로 등록되었습니다!');
+            window.location.reload(); 
+
+        } catch (error) {
+            console.error('거래 등록 중 오류 발생:', error);
+            alert(`거래 등록 중 오류 발생: ${error.message}`);
+        }
+    });
+</script>
+</body>
+</html>
+

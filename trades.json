@@ -1,0 +1,60 @@
+[
+  {
+    "id": 1,
+    "itemId": 1,
+    "type": "buy",
+    "price": 100000,
+    "description": "자수정 귀고리 공격력 높은 것 삽니다. 흥정 가능",
+    "buyer": "메랜유저1",
+    "date": "2023-10-27"
+  },
+  {
+    "id": 2,
+    "itemId": 1,
+    "type": "sell",
+    "price": 120000,
+    "description": "공격력 +3 자수정 귀고리 팝니다.",
+    "seller": "메랜유저2",
+    "date": "2023-10-26"
+  },
+  {
+    "id": 3,
+    "itemId": 1,
+    "type": "buy",
+    "price": 95000,
+    "description": "기본 자수정 귀고리 급하게 구합니다.",
+    "buyer": "메랜유저3",
+    "date": "2023-10-27"
+  },
+  {
+    "id": 4,
+    "itemId": 58,
+    "type": "sell",
+    "price": 50000,
+    "description": "초반용 한손검 팝니다.",
+    "seller": "메랜유저4",
+    "date": "2023-10-25"
+  },
+  {
+    "itemId": 39,
+    "type": "buy",
+    "price": 1,
+    "description": "fdf",
+    "contact": "sdfsdf",
+    "seller": "익명",
+    "buyer": "익명",
+    "date": "2025-10-15",
+    "id": 5
+  },
+  {
+    "itemId": 28,
+    "type": "buy",
+    "price": 123,
+    "description": "fsfds",
+    "contact": "sdfd",
+    "seller": "익명",
+    "buyer": "익명",
+    "date": "2025-10-15",
+    "id": 6
+  }
+]

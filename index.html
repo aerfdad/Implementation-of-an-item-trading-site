@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>메랜지지</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: Arial, "Noto Sans KR", sans-serif;
+    padding-top: 64px;
+
+  }
+
+  header {
+    position:fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 18px;
+    background:#111;
+    border-bottom: 1px solid #222;
+  }
+
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo img { height:40px; width:40px; object-fit:cover; display:block; }
+  .logo span { font-weight:700; font-size:18px; }
+
+  .nav-buttons {
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  .nav-text-btn {
+  height:40px;
+  padding:0 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-radius:10px;
+  border:none;
+  background:#222; 
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  text-decoration: none; 
+  transition: background 0.2s;
+}
+.nav-text-btn img {
+    width:20px; 
+    height:20px;
+    object-fit:cover;
+    display:block;
+}
+.nav-text-btn:hover { background:#333; }
+
+body.light-mode .nav-text-btn { background:#eee; color:#000; }
+body.light-mode .nav-text-btn:hover { background:#ddd; }
+
+  .discord-btn {
+    height:40px;
+    padding:0 12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-radius:10px;
+    border:none;
+    background:#5865F2;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;   
+    text-decoration: none; 
+  }
+  .discord-btn img {
+    width:20px;
+    height:20px;
+    object-fit:cover;
+    display:block;
+  }
+  .discord-btn:hover { background:#4752C4; }
+
+  body.light-mode { background:#fff; color:#000; }
+  body.light-mode header { background:#f5f5f5; border-bottom:1px solid #ddd; }
+  body.light-mode .nav-text-btn { background:#eee; color:#000; }
+  body.light-mode .discord-btn { background:#5865F2; color:#fff; } /* 유지 */
+  body.light-mode .nav-text-btn:hover { background:#ddd; }
+
+.search-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;       
+  display: flex;          
+  flex-direction: column;   
+  align-items: center;      
+  text-align: center;      
+  position: relative;
+}
+.search-container a {
+  display: flex;
+  flex-direction: column;   
+  align-items: center;      
+  text-decoration: none;
+  color: inherit;
+  width: 100%;
+}
+
+  .big-logo { width: 120px; height: 120px; object-fit: cover; margin-bottom: 10px; }
+  .logo-text { font-size: 28px; font-weight: 700; margin-bottom: 20px; color: #fff; }
+
+#searchInput {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+}
+
+#suggestions {
+  position: absolute;
+  top: 250px; 
+  left: 0;
+  width: 100%;
+  background: #222;
+  border-radius: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  display: none; 
+  z-index: 100;
+}
+
+#suggestions div {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+#suggestions div:hover {
+  background: #333;
+}
+
+.category-container {
+  width: 80%;       
+  margin: 20px auto 40px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.category-item {
+  position: relative;
+  padding: 15px 25px;
+  background: #222;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.category-item:hover {
+  background: #333;
+}
+
+.subcategory {
+  display: none;
+  position: absolute;
+  top: 100%; 
+  left: 0;
+  background: #333;
+  border-radius: 6px;
+  padding: 10px;
+  min-width: 150px;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.subcategory div {
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.subcategory div:hover {
+  background: #444;
+}
+
+.category-item:hover .subcategory {
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-section {
+  background: #111;
+  color: #fff;
+  padding: 20px;
+  margin: 40px auto;
+  border-radius: 10px;
+  max-width: 900px;
+}
+
+.equipment-section h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.selection-bar {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.preset-content {
+  background: #222;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.equipment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.item-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px;
+}
+
+.item-slot img {
+  width: 50px;
+  height: 50px;
+  margin-bottom: 5px;
+}
+
+.set-description {
+  background: #333;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+#itemList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px; 
+  justify-content: center; 
+  padding: 20px;
+  background: #1a1a1b;
+  border-radius: 10px;
+  min-height: 200px;
+}
+
+.item-card {
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: flex-start; 
+  width: 120px; 
+  min-height: 140px; 
+  text-align: center; 
+  padding: 10px 5px; 
+  background: #222; 
+  border-radius: 8px; 
+  box-sizing: border-box; 
+  color: #fff; 
+  text-decoration: none; 
+}
+
+.item-card .item-image {
+  width: 60px; 
+  height: 60px; 
+  object-fit: contain; 
+  margin-bottom: 5px; 
+  display: block; 
+}
+
+.item-card .item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 3px;
+  white-space: nowrap;   
+  overflow: hidden;       
+  text-overflow: ellipsis; 
+  width: 100%;            
+  padding: 0 2px;       
+}
+
+.item-card .item-level {
+  font-size: 12px;
+  color: #bbb;
+  margin-top: auto; 
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">
+  <a href="first.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+    <img src="img/logo.jpg" alt="로고">
+    <span>메랜지지</span>
+  </a>
+</div>
+
+<div class="nav-buttons">
+    <a href="messages.html" class="nav-text-btn">
+        <img src="img/message.jpg" alt="메세지"><span>메시지</span>
+    </a>
+    <button id="mode-toggle" class="nav-text-btn">
+      <img id="mode-icon" src="img/whitemode.png" alt="모드"><span>모드</span>
+    </button>
+    <a href="rules.html" class="nav-text-btn">
+        <img src="img/book.png" alt="이용 규칙"><span>이용규칙</span>
+    </a>
+    <a href="item.html" class="nav-text-btn">
+        <img src="img/money.png" alt="나의 게시글"><span>나의 게시글</span>
+    </a>
+
+   <div id="auth-buttons-container">
+  </div>
+</header>
+
+  <div class="search-container">
+    <a href="first.html" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; width: 100%;"> 
+        <img src="img/logo.jpg" alt="로고" class="big-logo">
+        <h1 class="logo-text">메랜지지</h1>
+    </a>
+    <input type="text" id="searchInput" placeholder="검색어를 입력하세요">
+    <div id="suggestions"></div>
+  </div>
+  <div class="category-container">
+    <div class="category-item">
+      공용
+      <div class="subcategory">
+        <div>귀고리</div>
+        <div>망토</div>
+        <div>한손검</div>
+        <div>두손검</div>
+        <div>한손도끼</div>
+        <div>한손둔기</div>
+        <div>창</div>
+        <div>폴암</div>
+        <div>단검</div>
+        <div>모자</div>
+        <div>장갑</div>
+        <div>신발</div>
+        <div>전신</div>
+        <div>상의</div>
+        <div>하의</div>
+        <div>방패</div>
+      </div>
+    </div>
+
+    <div class="category-item">
+      전사
+      <div class="subcategory">
+        <div>한손검</div><div>두손검</div><div>한손도끼</div><div>두손도끼</div>
+        <div>한손둔기</div><div>두손둔기</div><div>창</div><div>폴암</div>
+        <div>모자</div><div>장갑</div><div>신발</div><div>전신</div>
+        <div>상의</div><div>하의</div><div>방패</div>
+      </div>
+    </div>
+
+    <div class="category-item">
+      법사
+      <div class="subcategory">
+        <div>완드</div><div>스태프</div><div>모자</div><div>장갑</div>
+        <div>신발</div><div>전신</div><div>상의</div><div>하의</div><div>방패</div>
+      </div>
+    </div>
+
+    <div class="category-item">
+      궁수
+      <div class="subcategory">
+        <div>활</div><div>석궁</div><div>모자</div><div>장갑</div>
+        <div>신발</div><div>전신</div><div>상의</div><div>하의</div>
+      </div>
+    </div>
+
+    <div class="category-item">
+      도적
+      <div class="subcategory">
+        <div>단검</div><div>아대</div><div>모자</div><div>장갑</div>
+        <div>신발</div><div>전신</div><div>상의</div><div>하의</div><div>표창</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div id="itemList" style="
+      width: 90%; 
+      max-width: 1200px; 
+      margin: 40px auto; 
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 20px; 
+      justify-content: center;
+      padding: 20px;
+      background: #1a1a1b; /* 배경색 추가 */
+      border-radius: 10px; /* 모서리 둥글게 */
+      min-height: 200px; /* 최소 높이 설정 */
+    ">
+      <p style="color: #bbb;">카테고리를 선택하여 아이템을 찾아보세요.</p>
+    </div>
+
+    <section class="equipment-section">
+      <h2>레벨별 장비 추천</h2>
+      <div class="selection-bar">
+        <label for="job">직업 선택: </label>
+        <select id="job">
+          <option value="warrior">전사</option>
+          <option value="mage">법사</option>
+          <option value="archer">궁수</option>
+          <option value="thief">도적</option>
+      </select>
+
+
+        <label for="levelRange">레벨 구간: </label>
+        <select id="levelRange">
+          <option value="10-20">1 ~ 20</option>
+          <option value="20-30">20 ~ 30</option>
+          <option value="30-50">30 ~ 50</option>
+          <option value="50-70">50 ~ 70</option>
+          <option value="70-120">70 ~ 120</option>
+          <option value="120-200">120 ~ 200</option>
+        </select>
+      </div>
+
+      <div class="preset-content">
+        <h3 id="setName">추천 세트 이름</h3>
+        <div class="equipment-list" id="equipmentList"></div>
+        <div class="set-description" id="setDescription"></div>
+      </div>
+    </section>
+
+<script>
+  const body = document.body;
+  const modeToggle = document.getElementById('mode-toggle');
+  const modeIcon = document.getElementById('mode-icon');
+
+  modeToggle.addEventListener('click', () => {
+    body.classList.toggle('light-mode');
+    if (body.classList.contains('light-mode')) {
+      modeIcon.src = 'img/darkmode.png';
+      modeIcon.alt = '다크모드';
+    } else {
+      modeIcon.src = 'img/whitemode.png';
+      modeIcon.alt = '화이트모드';
+    }
+  });
+
+  const authButtonsContainer = document.getElementById('auth-buttons-container');
+
+function updateAuthUI() {
+    const username = localStorage.getItem('username'); 
+    const authToken = localStorage.getItem('authToken'); 
+
+    authButtonsContainer.innerHTML = ''; 
+
+    if (username && authToken) {
+      const logoutBtn = document.createElement('button');
+      logoutBtn.className = 'discord-btn'; 
+      logoutBtn.innerHTML = `<img src="img/discord.png" alt="discord"><span>${username} (로그아웃)</span>`;
+      
+      logoutBtn.addEventListener('click', async () => {
+        try {
+            await fetch('/api/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: authToken })
+            });
+        } catch (e) {
+            console.error("로그아웃 API 호출 실패 (토큰 유효성 만료 가능)", e);
+        } finally {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('username');
+            alert('로그아웃되었습니다.');
+            updateAuthUI();
+            
+            if (typeof loadMyTrades === 'function') {
+                loadMyTrades(); 
+            }
+        }
+      });
+      authButtonsContainer.appendChild(logoutBtn);
+    } else {
+      const loginLink = document.createElement('a');
+      loginLink.href = 'login.html'; 
+      loginLink.className = 'discord-btn';
+      loginLink.innerHTML = `<img src="img/discord.png" alt="discord"><span>로그인</span>`;
+      authButtonsContainer.appendChild(loginLink);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', updateAuthUI);
+
+</script>
+
+<script src="search.js"></script>
+
+<script src="category.js"></script>
+
+<script>
+
+const equipmentData = {
+  "warrior": { 
+    "10-20": { name:"10~20 전사 세트", items:[{icon:"img/item-img/freeone%20(3).png",name:"카알 대검"},{icon:"img/item-img/freenine%20(1).png",name:"노가다 목장갑"}], description:"초반에 과금하고 시작한다면 공노목 or 덱노목중 택1, 극저렙인경우 대략 힘2.5 = 공1이므로 덱7 + 명13 = 합20 덱노목인경우 대략 공8노목급 효율"},
+    "20-30": { name:"20~30 전사 세트", items:[{icon:"img/item-img/freeeleven%20(1).png",name:"여자 목욕 타월"},{icon:"img/item-img/freeeleven%20(2).png",name:"남자 목욕 타월"},{icon:"img/item-img/freefive%20(1).png",name:"물고기 작살"},{icon:"img/item-img/freeeight%20(23).png",name:"파란색 삿갓"}], description:"타월 이동속도 10 향상 및 공격속도는 느리지만 명중알약을 먹으면 초반 몬스터 한방 컷 가능, 물고기 작살에 이동속도 5가 붙어있어서 충분히 기동이 빠름(추가로 이동속도 알약으로 이동속도 +10)"},
+    "30-50": { name:"30~50 전사 세트", items:[{icon:"img/item-img/herotwo%20(5).png",name:"하이랜더"},{icon:"img/item-img/heroeight%20(6).png",name:"도끼 폴암"},{icon:"img/item-img/freeeight%20(29).png",name:"본 헬름"},{icon:"img/item-img/herotwelve%20(13).png",name:"블루 크로스 체인메일"},{icon:"img/item-img/cape%20(3).png",name:"이카루스 망토(이속)"},{icon:"img/item-img/heroeleven%20(10).png",name:"레드 아이젠"}], description:"하이랜더는 파이터직업, 도끼폴암은 스피어맨 직업이 사용하고 페이지 직업은 둔기류 사용, 전신에는 덱떡작된거 사용, 무기와 신발에 60퍼 작은 선택"},
+    "50-70": { name:"50~70 전사 세트", items:[{icon:"img/item-img/freeeight%20(30).png",name:"자쿰의 투구"},{icon:"img/item-img/herotwo%20(7).png",name:"호검"},{icon:"img/item-img/heroeight%20(8).png",name:"구룡도"}], description:"전 직업 50레벨 달성시 가장 먼저해야하는 자쿰의 투구 먹자, 모든 스텟의 효율이 몇배 더 좋음, 파이터는 호검(50), 그리스(60), 그륜힐(70)을 사용, 스피어맨은 구룡도(50), 블러드 스노우보드(60), 메이플 스노우보드(70) 사용"},
+    "70-120": { name:"70~120 전사 세트", items:[{icon:"img/item-img/herotwo%20(12).png",name:"청운검"},{icon:"img/item-img/heroeight%20(11).png",name:"월아산"},{icon:"img/item-img/heroseven%20(9).png",name:"호진공창"},{icon:"img/item-img/heroten%20(25).png",name:"다크 엠페러"},{icon:"img/item-img/herotwelve%20(18).png",name:"다크 배틀로드(남)"},{icon:"img/item-img/heroeleven%20(33).png",name:"블루 리버스 부츠"}], description:"용기사 직업은 70레벨 초반 폴암 쓰레셔를 사용하기에 구룡도 사용, 80레벨 이후는 스공만 중요하므로 폴암 or 창중 저렴한걸 사용, 85레벨 이상부터는 스피어 버스터 사냥에는 반드시 창이 필요 보통 로어용 폴암, 버스터용 창 둘다 구비, 100레벨 이후부터는 공노목 보다는 직업 장갑 작해서 사용하는게 효율이 더 좋음,  전신 다크 배틀로드는 자본에 따라서 떡장을 사용하다가 나중에 업그레이드하며 사용하는걸 추천, 신발은 신민60퍼작 사용하다가 120레벨 이후 신속작 신발로 교체"},
+    "120-200": { name:"120~200 전사 세트", items:[{icon:"img/item-img/herotwo%20(16).png",name:"드래곤 클레이모어"},{icon:"img/item-img/heroseven%20(12).png",name:"드래곤 팔티잔"},{icon:"img/item-img/heroten%20(28).png",name:"그린 코르뱅"}], description:"혼테일의 목걸이 먹자, 마스터리북 뚫고 자신이 가진 장비 업그레이드, 몬스터 라이딩 추가"}
+  },
+  "mage": { 
+    "10-20": { name:"1~20 법사 세트", items:[{icon:"img/item-img/freeeleven%20(2).png",name:"남자 목욕 타월"},{icon:"img/item-img/freeeleven%20(1).png",name:"여자 목욕 타월"},{icon:"img/item-img/freeten%20(5).png",name:"흰색 고무신"},{icon:"img/item-img/freeeight%20(13).png",name:"블루 메탈 기어"}], description:"무기는 아무거나 사용(자본 있을 시 떡작 착용), 흰색 고무신 이속2"},
+    "20-30": { name:"20~30 법사 세트", items:[{icon:"img/item-img/freeeleven%20(2).png",name:"남자 목욕 타월"},{icon:"img/item-img/freeten%20(16).png",name:"파란색 가죽 구두"},{icon:"img/item-img/freeeight%20(13).png",name:"블루 메탈 기어"}], description:"기존에서 26렙에 파란색 가죽구두를 구매해서 교체 이속1 추가"},
+    "30-50": { name:"30~50 법사 세트", items:[{icon:"img/item-img/magicone%20(4).png",name:"크리스탈 완드"},{icon:"img/item-img/magicthree%20(21).png",name:"다크 매티"},{icon:"img/item-img/magicfour%20(10).png",name:"다크 노엘"},{icon:"img/item-img/magicfive%20(18).png",name:"블랙 솔트 슈즈"},{icon:"img/item-img/magicsix%20(23).png",name:"다크 스타라이트"},{icon:"img/item-img/magicnine%20(2).png",name:"에스터 실드"}], description:"크리스탈 완드 사용하다가 아크 스태프 교체, 저렙 법사는 무기 제외 효율이 크게 늘지는 않음, 전신 블랙류는 거의 인기도 20이 필수조건이라 인기도 채워야함"},
+    "50-70": { name:"50~70 법사 세트", items:[{icon:"img/item-img/magictwo%20(11).png",name:"이블윙즈"},{icon:"img/item-img/freeeight%20(30).png",name:"자쿰의 투구"},{icon:"img/item-img/magicfour%20(20).png",name:"다크 마누트"},{icon:"img/item-img/magicfive%20(30).png",name:"핑크 앵클부츠"},{icon:"img/item-img/magicsix%20(28).png",name:"다크 칼라스"}], description:"법사 전신은 자신의 무기 기준 1단계 밑인 전신을 착용해야함(럭 떡작을 하면 이득임), 그리고 나머지 장비로 럭을 채워야함"},
+    "70-120": { name:"70~120 법사 세트", items:[{icon:"img/item-img/magictwo%20(14).png",name:"블루마린"},{icon:"img/item-img/freeeight%20(30).png",name:"자쿰의 투구"},{icon:"img/item-img/magicfour%20(27).png",name:"다크 파쵸네"},{icon:"img/item-img/magicfive%20(38).png",name:"다크 넬리슈즈"},{icon:"img/item-img/magicsix%20(57).png",name:"그린 크리시아"},{icon:"img/item-img/cape%20(3).png",name:"이카루스 망토(이속)"}], description:"이 렙구간 부터는 사실 자기가 쓰고싶은 무기를 기준으로 템셋팅을 진행함, 그 이유는 각 무기마다 필수 럭조건이 붙어있는데 과금을 해서 작이 잘된 무기를 쓰는거 아닌이상은 마력의 영향을 크게 주진않음"},
+    "120-200": { name:"120~200 법사 세트", items:[{icon:"img/item-img/magictwo%20(15).png",name:"드래곤 스태프"},{icon:"img/item-img/magicone%20(12).png",name:"드래곤 완드"}], description:"여기서부터는 모든 장비의 스펙업을 할때는 1,2정도의 수치만 스펙업 하기때문에 더 좋은 마력을 얻으려면 작이 잘된 장비로 교체하는걸 추천"},
+  },
+  "archer": { 
+    "10-20": { name:"10~20 궁수 세트", items:[{icon:"img/item-img/bowone%20(1).png",name:"워 보우"},{icon:"img/item-img/bowtwo%20(1).png",name:"석궁"},{icon:"img/item-img/freeten%20(5).png",name:"흰색 고무신"}], description:"보우마스터는 활전용, 신궁은 석궁전용 무기 사용"},
+    "20-30": { name:"20~30 궁수 세트", items:[{icon:"img/item-img/bowone%20(4).png",name:"배틀 보우"},{icon:"img/item-img/bowtwo%20(3).png",name:"발란쉐"},{icon:"img/item-img/bowthree%20(15).png",name:"그린 헌트"},{icon:"img/item-img/bowfour%20(6).png",name:"다크 사바타"},{icon:"img/item-img/bowfive%20(10).png",name:"브라운 잭부츠"},{icon:"img/item-img/freeeleven%20(2).png",name:"파란색 가운"}], description:"추가적인 사항이 없음, 사실 장비를 아직 안바꿔도 괜찮을 정도"},
+    "30-50": { name:"30~50 궁수 세트", items:[{icon:"img/item-img/bowone%20(7).png",name:"발터2000"},{icon:"img/item-img/bowtwo%20(6).png",name:"헤클러"}], description:"무기 떡작이 제일 중요 그렇기 때문에 장비 교체보다는 무기업그레이드가 우선"},
+    "50-70": { name:"50~70 궁수 세트", items:[{icon:"img/item-img/bowone%20(9).png",name:"봉황위궁"},{icon:"img/item-img/bowtwo%20(9).png",name:"골든 크로우"},{icon:"img/item-img/freeeight%20(30).png",name:"자쿰의 투구"},{icon:"img/item-img/bowfive%20(29).png",name:"그린 고어부츠"},{icon:"img/item-img/bowsix%20(8).png", name:"주자로"}], description:"무기 떡작과 전신 떡작, 자쿰의 투구 먹자"},
+    "70-120": { name:"70~120 궁수 세트", items:[{icon:"img/item-img/bowone%20(15).png",name:"다크 아룬드"},{icon:"img/item-img/bowtwo%20(11).png",name:"다크 샬리트"},{icon:"img/item-img/freenine%20(1).png", name:"노가다 목장갑"},{icon:"img/item-img/bowfive%20(33).png", name:"다크 리넥스슈즈"},{icon:"img/item-img/bowsix%20(23).png", name:"그린 프리스"}], description:"노목 공격력6~8작, 무기는 60퍼 작된거 사용, 전신도 떡작된걸로 사용"},
+    "120-200": { name:"120~200 궁수 세트", items:[{icon:"img/item-img/bowone%20(20).png",name:"화이트 니스록"},{icon:"img/item-img/bowtwo%20(17).png",name:"화이트 네쉐르"},{icon:"img/item-img/freenine%20(1).png", name:"노가다 목장갑"},{icon:"img/item-img/bowfive%20(42).png", name:"그린 아데스슈즈"},{icon:"img/item-img/bowsix%20(32).png", name:"그린 아데스"}], description:"노목은 공격력 8~10 필수, 장비 작은 10퍼 초벌하거나 60퍼로 싹다 미는것도 좋음, 보우마스터는 4차 전직이후 돈 모아서 샤프 아이즈20을 뚫는게 우선, 신궁은 해당없음, 장비 스펙업 우선 "}
+  },
+  "thief": { 
+    "10-20": { name:"10~20 도적 세트", items:[{icon:"img/item-img/thieftwo%20(1).png",name:"가니어"},{icon:"img/item-img/freeeight%20(22).png",name:"갈색 삿갓"},{icon:"img/item-img/freeeleven%20(2).png",name:"파란색 가운"},{icon:"img/item-img/freeten%20(5).png",name:"흰색 고무신"}], description:"시프,어쌔신은 초반 육성으로 시프더라도 어쌔신으로 가다가 2차전직후 단검 스킬 마스터 후 바꾸는걸 추천"},
+    "20-30": { name:"20~30 도적 세트", items:[{icon:"img/item-img/thieftwo%20(6).png",name:"메바"},{icon:"img/item-img/freeeight%20(22).png",name:"갈색 삿갓"},{icon:"img/item-img/freeeleven%20(2).png",name:"파란색 가운"}], description:"갈색 삿갓과 파란색 가운은 효율이 좋아서 오래 사용, 메바는 떡메바로 사용"},
+    "30-50": { name:"30~50 도적 세트", items:[{icon:"img/item-img/thieffour%20(13).png",name:"다크 클리브"},{icon:"img/item-img/thieften%20(7).png",name:"고드름"}], description:"마땅히 바꿀것은 없고 표창을 수비표창보다 더 좋은 고드름으로 교체"},
+    "50-70": { name:"50~70 도적 세트", items:[{icon:"img/item-img/thieftwo%20(16).png",name:"사파이어 슬레인"},{icon:"img/item-img/thieften%20(9).png",name:"토비 표창"},{icon:"img/item-img/freeeight%20(30).png",name:"자쿰의 투구"},{icon:"img/item-img/freenine%20(1).png", name:"노가다 목장갑"}], description:"필수 투구 먹자, 사파이어 슬레인으로 교체(떡작), 노가다 목장갑 최소 공6짜리 사용"},
+    "70-120": { name:"70~120 도적 세트", items:[{icon:"img/item-img/thieftwo%20(28).png",name:"코브라스티어"},{icon:"img/item-img/thieftwo%20(29).png", name:"캐스터스"},{icon:"img/item-img/thieftwo%20(30).png", name:"레드 크리븐"},{icon:"img/item-img/freeeleven%20(2).png",name:"파란색 가운"},{icon:"img/item-img/thiefthree%20(52).png", name:"퍼플 쉐이드헷"},{icon:"img/item-img/freenine%20(1).png", name:"노가다 목장갑"},{icon:"img/item-img/thieffive%20(40).png", name:"퍼플 쉐도우부츠"},{icon:"img/item-img/thieften%20(10).png", name:"뇌전 수리검"}], description:"자신이 쓰고싶은 무기 고른후 부스텟인 덱스작을 해야함(가운작을 하거나 메랜지지에서 구매후 사용), 뇌전수리검으로 바꾸거나 과금러라면 일비 표창도 가지고있는것을 추천"},
+    "120-200": { name:"120~200 도적 세트", items:[{icon:"img/item-img/thieften%20(11).png",name:"일비표창"},{icon:"img/item-img/thieftwo%20(31).png",name:"드래곤 그린 슬레브"},{icon:"img/item-img/thieftwo%20(32).png",name:"드래곤 퍼플 슬레브"}], description:"도적 직업이 부스텟이나  주스텟 혹은 공격력이 1이 오르면 그만한 스텟 공격력이 가장 크게 올라가기 때문에 도적은 과금이 필수임"}
+  }
+};
+
+const jobSelect = document.getElementById("job"); 
+const levelSelect = document.getElementById("levelRange");
+const setName = document.getElementById("setName");
+const equipmentList = document.getElementById("equipmentList");
+const setDescription = document.getElementById("setDescription");
+
+function updateSet() {
+  const selectedJob = jobSelect.value;       
+  const selectedLevelRange = levelSelect.value; 
+
+  const set = equipmentData[selectedJob]?.[selectedLevelRange];
+
+  if (!set) {
+    setName.textContent = "정보 없음";
+    equipmentList.innerHTML = "<p style='text-align:center; color:#bbb;'>해당 직업/레벨 구간의 추천 장비가 없습니다.</p>";
+    setDescription.innerHTML = "";
+    return;
+  }
+
+  setName.textContent = set.name;
+  equipmentList.innerHTML = "";
+
+  set.items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "item-slot"; 
+    div.innerHTML = `
+      <img src="${item.icon}" alt="${item.name}">
+      <a href="#" style="color:inherit; text-decoration:none;">${item.name}</a>
+    `;
+    equipmentList.appendChild(div);
+  });
+  setDescription.innerHTML = `<p><strong>세트 설명:</strong> ${set.description}</p>`;
+}
+
+updateSet();
+
+jobSelect.addEventListener("change", updateSet);       
+levelSelect.addEventListener("change", updateSet);
+</script>
+
+</body>
+</html>

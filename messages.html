@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메랜지지 - 공지사항</title> 
+    <style>
+         * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: Arial, "Noto Sans KR", sans-serif;
+    padding-top: 64px;
+
+  }
+
+  header {
+    position:fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 18px;
+    background:#111;
+    border-bottom: 1px solid #222;
+  }
+
+  .logo { display:flex; align-items:center; gap:10px; }
+  .logo img { height:40px; width:40px; object-fit:cover; display:block; }
+  .logo span { font-weight:700; font-size:18px; }
+
+  .nav-buttons {
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  .nav-text-btn {
+  height:40px;
+  padding:0 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-radius:10px;
+  border:none;
+  background:#222; 
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  text-decoration: none; 
+  transition: background 0.2s;
+}
+.nav-text-btn img {
+    width:20px; 
+    height:20px;
+    object-fit:cover;
+    display:block;
+}
+.nav-text-btn:hover { background:#333; }
+
+body.light-mode .nav-text-btn { background:#eee; color:#000; }
+body.light-mode .nav-text-btn:hover { background:#ddd; }
+
+  .discord-btn {
+    height:40px;
+    padding:0 12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-radius:10px;
+    border:none;
+    background:#5865F2;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;   
+    text-decoration: none; 
+  }
+  .discord-btn img {
+    width:20px;
+    height:20px;
+    object-fit:cover;
+    display:block;
+  }
+  .discord-btn:hover { background:#4752C4; }
+
+  body.light-mode { background:#fff; color:#000; }
+  body.light-mode header { background:#f5f5f5; border-bottom:1px solid #ddd; }
+  body.light-mode .nav-text-btn { background:#eee; color:#000; } 
+  body.light-mode .discord-btn { background:#5865F2; color:#fff; } 
+  body.light-mode .nav-text-btn:hover { background:#ddd; }
+
+.search-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;         
+  display: flex;            
+  flex-direction: column;  
+  align-items: center;      
+  text-align: center;      
+  position: relative;
+}
+.search-container a {
+  display: flex;
+  flex-direction: column;  
+  align-items: center;     
+  text-decoration: none;
+  color: inherit;
+  width: 100%;
+}
+
+  .big-logo { width: 120px; height: 120px; object-fit: cover; margin-bottom: 10px; }
+  .logo-text { font-size: 28px; font-weight: 700; margin-bottom: 20px; color: #fff; }
+        .messages-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1a1a1b; 
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        .messages-container h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #eee;
+            font-size: 2.2em;
+        }
+        .message-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .message-item {
+            background: #222; 
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .message-item:hover {
+            background: #333;
+        }
+        .message-item h2 {
+            font-size: 1.4em;
+            color: #fff;
+            margin: 0 0 5px 0;
+        }
+        .message-item .date {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+        .message-item .summary {
+            font-size: 1em;
+            color: #bbb;
+            line-height: 1.6;
+            max-height: 60px; 
+            overflow: hidden;
+            display: -webkit-box;           
+           -webkit-box-orient: vertical;   
+        }
+
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1001; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #1a1a1b;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 700px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+            animation-name: animatetop;
+            animation-duration: 0.4s
+        }
+        @keyframes animatetop {
+            from {top: -300px; opacity: 0}
+            to {top: 0; opacity: 1}
+        }
+        .modal-content h2 {
+            color: #eee;
+            margin-top: 0;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .modal-content p {
+            color: #bbb;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        body.light-mode .messages-container {
+            background: #f5f5f5;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        body.light-mode .messages-container h1 {
+            color: #333;
+        }
+        body.light-mode .message-item {
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        body.light-mode .message-item:hover {
+            background: #eee;
+        }
+        body.light-mode .message-item h2 {
+            color: #333;
+        }
+        body.light-mode .message-item .date,
+        body.light-mode .message-item .summary {
+            color: #666;
+        }
+        body.light-mode .modal-content {
+            background-color: #f5f5f5;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        body.light-mode .modal-content h2 {
+            color: #333;
+            border-bottom: 1px solid #ddd;
+        }
+        body.light-mode .modal-content p {
+            color: #666;
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <header>
+        <div class="logo">
+            <a href="first.html" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
+                <img src="img/logo.jpg" alt="로고">
+                <span>메랜지지</span>
+            </a>
+        </div>
+        <div class="nav-buttons">
+    <a href="messages.html" class="nav-text-btn">
+        <img src="img/message.jpg" alt="메세지"><span>메시지</span>
+    </a>
+
+    <button id="mode-toggle" class="nav-text-btn">
+      <img id="mode-icon" src="img/whitemode.png" alt="모드"><span>모드</span>
+    </button>
+
+    <a href="rules.html" class="nav-text-btn">
+        <img src="img/book.png" alt="이용 규칙"><span>이용규칙</span>
+    </a>
+
+    <a href="item.html" class="nav-text-btn">
+        <img src="img/money.png" alt="나의 게시글"><span>나의 게시글</span>
+    </a>
+
+   <div id="auth-buttons-container">
+  </div>
+</header>
+
+    <div class="messages-container">
+        <h1>공지사항</h1>
+
+        <ul class="message-list" id="noticeList">
+            <li class="message-item" data-title="사이트 정식 오픈 안내" data-date="2025-10-01" data-content="안녕하세요, 메랜지지입니다. 드디어 정식 오픈을 하게 되어 기쁩니다! 앞으로 메이플스토리 랜드 유저분들을 위한 다양한 정보와 편리한 기능을 제공하도록 최선을 다하겠습니다.">
+                <h2>사이트 정식 오픈 안내</h2>
+                <p class="date">2025-10-01</p>
+                <p class="summary">안녕하세요, 메랜지지입니다. 드디어 정식 오픈을 하게 되어 기쁩니다! 앞으로 메이플스토리 랜드 유저분들을 위한 다양한 정보와 편리한 기능을 제공하도록 최선을 다하겠습니다.</p>
+            </li>
+            <li class="message-item" data-title="서버 점검 예정 안내" data-date="2025-10-17" data-content="메랜지지 서버 안정화를 위한 정기 점검이 진행될 예정입니다. 점검 시간 동안은 서비스 이용이 일시적으로 제한될 수 있으니 양해 부탁드립니다. 자세한 시간은 추후 공지 예정입니다.">
+                <h2>서버 점검 예정 안내</h2>
+                <p class="date">2025-10-17</p>
+                <p class="summary">메랜지지 서버 안정화를 위한 정기 점검이 진행될 예정입니다. 점검 시간 동안은 서비스 이용이 일시적으로 제한될 수 있으니 양해 부탁드립니다. 자세한 시간은 추후 공지 예정입니다.</p>
+            </li>
+            <li class="message-item" data-title="신규 기능 추가 예정" data-date="2025-10-17" data-content="다음 업데이트를 통해 새로운 기능이 추가될 예정입니다. 유저 여러분의 많은 기대 부탁드립니다. 구체적인 내용은 업데이트 공지를 통해 상세히 안내해 드리겠습니다.">
+                <h2>신규 기능 추가 예정</h2>
+                <p class="date">2025-10-17</p>
+                <p class="summary">다음 업데이트를 통해 새로운 기능이 추가될 예정입니다. 유저 여러분의 많은 기대 부탁드립니다. 구체적인 내용은 업데이트 공지를 통해 상세히 안내해 드리겠습니다.</p>
+            </li>
+        </ul>
+    </div>
+
+    <div id="noticeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <p id="modalDate"></p>
+            <p id="modalContent"></p>
+        </div>
+    </div>
+
+    <script>
+        const body = document.body;
+        const modeToggle = document.getElementById('mode-toggle');
+        const modeIcon = document.getElementById('mode-icon');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedMode = localStorage.getItem('theme-mode');
+            if (savedMode === 'light-mode') {
+                body.classList.add('light-mode');
+                modeIcon.src = 'img/darkmode.png';
+                modeIcon.alt = '다크모드';
+            } else {
+                body.classList.remove('light-mode'); 
+                modeIcon.src = 'img/whitemode.png';
+                modeIcon.alt = '화이트모드';
+            }
+        });
+
+        modeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            if (body.classList.contains('light-mode')) {
+                modeIcon.src = 'img/darkmode.png';
+                modeIcon.alt = '다크모드';
+                localStorage.setItem('theme-mode', 'light-mode'); 
+            } else {
+                modeIcon.src = 'img/whitemode.png';
+                modeIcon.alt = '화이트모드';
+                localStorage.setItem('theme-mode', 'dark-mode'); 
+            }
+        });
+
+        const noticeModal = document.getElementById('noticeModal');
+        const closeButton = document.querySelector('.close-button');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDate = document.getElementById('modalDate');
+        const modalContent = document.getElementById('modalContent');
+        const messageItems = document.querySelectorAll('.message-item');
+
+        messageItems.forEach(item => {
+            item.addEventListener('click', () => {
+                modalTitle.textContent = item.dataset.title;
+                modalDate.textContent = item.dataset.date;
+                modalContent.textContent = item.dataset.content;
+                noticeModal.style.display = 'flex'; 
+            });
+        });
+
+        closeButton.addEventListener('click', () => {
+            noticeModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target == noticeModal) {
+                noticeModal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

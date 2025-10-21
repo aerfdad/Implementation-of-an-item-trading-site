@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <title>로그인</title>
+    <style>
+        body { background: #000; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-container { background: #1a1a1b; padding: 40px; border-radius: 10px; width: 350px; text-align: center; }
+        h1 { margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #444; background: #333; color: #eee; font-size: 16px; box-sizing: border-box; }
+        .submit-button { width: 100%; padding: 12px; background: #5865F2; color: #fff; border: none; border-radius: 5px; font-size: 18px; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 15px; }
+        .submit-button:hover { background: #4752C4; }
+        .links { margin-top: 20px; font-size: 14px; }
+        .links a { color: #5865F2; text-decoration: none; margin: 0 5px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>로그인</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="nickname">닉네임</label>
+                <input type="text" id="nickname" required>
+            </div>
+            <div class="form-group">
+                <label for="password">비밀번호</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="submit-button">로그인</button>
+        </form>
+        <div class="links">
+            <a href="registration.html">회원가입</a> |
+            <a href="#">비밀번호 찾기 (미구현)</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nickname = document.getElementById('nickname').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nickname, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('username', data.nickname);
+                    alert(`${data.nickname}님, 로그인되었습니다.`);
+                    window.location.href = 'first.html'; 
+                } else {
+                    alert('로그인 실패: ' + data.error);
+                }
+            } catch (error) {
+                console.error('로그인 중 오류 발생:', error);
+                alert('서버와 통신 중 오류가 발생했습니다.');
+            }
+        });
+    </script>
+</body>
+</html>
