@@ -56,5 +56,15 @@
     "buyer": "익명",
     "date": "2025-10-15",
     "id": 6
+  },
+  {
+    "itemId": 4,
+    "type": "buy",
+    "price": 123,
+    "description": "아이템 구매",
+    "contact": "123",
+    "date": "2025. 10. 24.",
+    "buyer": "구름",
+    "id": 7
   }
 ]

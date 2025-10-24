@@ -55,7 +55,7 @@
                     localStorage.setItem('authToken', data.token);
                     localStorage.setItem('username', data.nickname);
                     alert(`${data.nickname}님, 로그인되었습니다.`);
-                    window.location.href = 'first.html'; 
+                    window.location.href = 'index.html'; 
                 } else {
                     alert('로그인 실패: ' + data.error);
                 }

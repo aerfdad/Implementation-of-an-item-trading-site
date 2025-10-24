@@ -4,5 +4,17 @@
     "nickname": "히제",
     "password": "$2b$10$6rQGcPQxJvx8MLMHkvHnr.ymyzKYoIVWWyKuJJgcTGW2YSGxfj7.6",
     "joinDate": "2025-10-17T09:36:02.740Z"
+  },
+  {
+    "id": 2,
+    "nickname": "123",
+    "password": "$2b$10$IrULK.khuk6XeejNpoyPX.uO82PbGsGvjI8ORRw7VrmVRiS5Rhabq",
+    "joinDate": "2025-10-24T10:46:55.769Z"
+  },
+  {
+    "id": 3,
+    "nickname": "구름",
+    "password": "$2b$10$tVJc0R8Fj6Lj3fhaKVnppeYpndsiEP6PUhrwG0qatR1LTAdA2P3zi",
+    "joinDate": "2025-10-24T10:47:30.862Z"
   }
 ]
